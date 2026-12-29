@@ -4,7 +4,7 @@ import pytest
 
 from src.baseline import title_neighbours
 from src.evaluate import best_threshold, mean_f1, true_matches
-from src.matching import select_matches
+from src.matching import blend_neighbours, select_matches
 
 
 def test_mean_f1_matches_hand_calculation():
@@ -27,6 +27,23 @@ def test_select_matches_never_exceeds_fifty():
     matches = select_matches(np.ones((1, 60)), np.arange(1, 61).reshape(1, -1), 0.5)
     assert len(matches[0]) == 50
     assert 0 in matches[0]
+
+
+def test_nearest_listing_is_kept_below_the_threshold_only_when_asked():
+    similarities = np.array([[1.0, 0.4, 0.3]])
+    neighbours = np.array([[0, 2, 1]])
+    assert select_matches(similarities, neighbours, 0.5) == [{0}]
+    assert select_matches(similarities, neighbours, 0.5, always_keep_nearest=True) == [{0, 2}]
+
+
+def test_blending_moves_a_listing_towards_its_match_only():
+    embeddings = np.array([[1, 0], [0.6, 0.8], [0, 1]], dtype=np.float32)
+
+    blended = blend_neighbours(embeddings, [{0, 1}, {1}, {2}])
+
+    # Listing 0 becomes 1.0 * [1, 0] + 0.6 * [0.6, 0.8] = [1.36, 0.48], scaled to length 1.
+    assert blended[0] == pytest.approx(np.array([1.36, 0.48]) / np.hypot(1.36, 0.48))
+    assert blended[1:] == pytest.approx(embeddings[1:])
 
 
 def test_baseline_groups_similar_titles():

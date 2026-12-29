@@ -20,8 +20,14 @@ def mean_f1(actual: list[set[int]], predicted: list[set[int]]) -> float:
 
 
 def best_threshold(
-    actual: list[set[int]], similarities: np.ndarray, neighbours: np.ndarray
+    actual: list[set[int]],
+    similarities: np.ndarray,
+    neighbours: np.ndarray,
+    always_keep_nearest: bool = False,
 ) -> float:
     thresholds = np.arange(0.05, 1.0, 0.01)
-    scores = [mean_f1(actual, select_matches(similarities, neighbours, t)) for t in thresholds]
+    scores = [
+        mean_f1(actual, select_matches(similarities, neighbours, threshold, always_keep_nearest))
+        for threshold in thresholds
+    ]
     return float(thresholds[np.argmax(scores)])
