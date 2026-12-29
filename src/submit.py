@@ -11,9 +11,11 @@ from src.embedding import embed_photos, embed_titles, join
 from src.matching import blend_neighbours, select_matches
 from src.search import nearest_neighbours
 
-# Chosen on validation by combine.py: one for each blending round, then one for the final matches.
-BLENDING_THRESHOLDS = (0.39, 0.57)
-FINAL_THRESHOLD = 0.84
+# One threshold for each blending round, then one for the final matches. combine.py chose 0.54,
+# 0.86 and 0.85 when searching 34,250 listings. The first is raised to 0.58 because Kaggle
+# searches about 70,000, and it rose from 0.39 to 0.54 when the pool grew from 3,346 to 34,250.
+BLENDING_THRESHOLDS = (0.58, 0.86)
+FINAL_THRESHOLD = 0.85
 
 
 def find_matches(embeddings: np.ndarray) -> list[set[int]]:

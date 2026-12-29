@@ -5,22 +5,27 @@ Finds listings of the same product from their image and title, using the data fr
 
 ## Results
 
-Local scores, searching about 3,500 listings:
+Test F1, with thresholds chosen on validation:
 
-| Method | Test F1 |
-|---|---|
-| TF-IDF on titles (baseline) | 0.7836 |
-| Multilingual BERT on titles | 0.8328 |
-| `eca_nfnet_l0` on photos | 0.8436 |
-| Both models joined | 0.9059 |
-| + keep the nearest listing | 0.9136 |
-| + neighbour blending, round 1 | 0.9234 |
-| + neighbour blending, round 2 | **0.9256** |
+| Method | Searching 3,534 listings | Searching 34,250 listings |
+|---|---|---|
+| TF-IDF on titles (baseline) | 0.7836 | not measured |
+| Multilingual BERT on titles | 0.8328 | 0.6854 |
+| `eca_nfnet_l0` on photos | 0.8436 | 0.7357 |
+| Both models joined | 0.9059 | 0.7813 |
+| + keep the nearest listing | 0.9136 | 0.7976 |
+| + neighbour blending, round 1 | 0.9234 | 0.8060 |
+| + neighbour blending, round 2 | **0.9256** | **0.8182** |
 
-**Kaggle score: 0.567 public, 0.569 private**, searching about 70,000 listings.
+### What the first Kaggle submission taught us
 
-**Status:** the cutoffs above were chosen on a small pool of listings. `combine.py` now searches all
-34,250 training listings to test whether that explains the gap.
+The first submission scored **0.567 public and 0.569 private**, far below the local 0.9256. Its
+thresholds had been chosen while searching about 3,300 listings, but Kaggle searches about 70,000,
+where many more wrong listings pass the same threshold. Searching all 34,250 listings reproduced
+the problem: the same thresholds dropped to 0.7124 and returned 10.7 matches per listing. Choosing
+them on the larger pool raised that to 0.8182 without retraining.
+
+**Status:** the second submission, with stricter thresholds, is ready to run. The demo comes next.
 
 ## Run on Kaggle
 
