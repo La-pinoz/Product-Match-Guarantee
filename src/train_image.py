@@ -35,10 +35,8 @@ class ProductPhotos(Dataset):
         return {"images": self.transform(photo)}, self.labels[row]
 
 
-def photo_batches(
-    image_dir: Path, mean: tuple, std: tuple, listings: pd.DataFrame, training: bool
-) -> DataLoader:
-    transform = transforms.Compose(
+def photo_transform(mean: tuple, std: tuple, training: bool) -> transforms.Compose:
+    return transforms.Compose(
         [
             transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
             transforms.RandomHorizontalFlip(p=0.5 if training else 0),
@@ -46,8 +44,13 @@ def photo_batches(
             transforms.Normalize(mean, std),
         ]
     )
+
+
+def photo_batches(
+    image_dir: Path, mean: tuple, std: tuple, listings: pd.DataFrame, training: bool
+) -> DataLoader:
     return DataLoader(
-        ProductPhotos(listings, image_dir, transform),
+        ProductPhotos(listings, image_dir, photo_transform(mean, std, training)),
         batch_size=BATCH_SIZE,
         shuffle=training,
         drop_last=training,

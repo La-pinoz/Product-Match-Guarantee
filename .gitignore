@@ -5,3 +5,7 @@ kaggle.json
 *.csv
 *.jpg
 *.pt
+data/
+# The demo's own photos and titles are free to share, unlike the competition's.
+!demo/**/*.jpg
+!demo/catalogue.csv

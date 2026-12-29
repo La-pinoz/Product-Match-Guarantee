@@ -4,6 +4,7 @@ pandas
 pillow
 pytest
 scikit-learn
+streamlit
 timm
 torch
 torchvision
