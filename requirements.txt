@@ -1,7 +1,10 @@
 faiss-cpu
 numpy
 pandas
+pillow
 pytest
 scikit-learn
+timm
 torch
+torchvision
 transformers

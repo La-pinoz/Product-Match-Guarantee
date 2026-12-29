@@ -20,6 +20,21 @@ class TextModel(nn.Module):
         return F.normalize((words * mask).sum(dim=1) / mask.sum(dim=1))
 
 
+class ImageModel(nn.Module):
+    """Turns a photo into one embedding using a CNN's pooled features."""
+
+    def __init__(self, cnn: nn.Module):
+        super().__init__()
+        self.cnn = cnn
+        self.normalize_features = nn.BatchNorm1d(cnn.num_features)
+
+    def forward(self, images: torch.Tensor) -> torch.Tensor:
+        # 16-bit arithmetic makes the CNN faster and lets larger batches fit on the GPU.
+        with torch.autocast("cuda", enabled=images.is_cuda):
+            features = self.cnn(images)
+        return F.normalize(self.normalize_features(features.float()))
+
+
 class ArcFace(nn.Module):
     """Classifies the training products, but makes the correct product harder to reach.
 

@@ -8,8 +8,9 @@ Finds listings of the same product from their image and title, using the data fr
 | Method | Test F1 |
 |---|---|
 | TF-IDF on titles (baseline) | 0.7836 |
+| Multilingual BERT on titles | 0.8328 |
 
-**Status:** the text model is ready to train. The image model comes next.
+**Status:** the image model is ready to train. Combining both models comes next.
 
 ## Run on Kaggle
 
@@ -20,6 +21,7 @@ and turn internet on, then run all cells.
 |---|---|---|
 | `01_baseline.ipynb` | TF-IDF title matching | None |
 | `02_text_model.ipynb` | Fine-tunes multilingual BERT with ArcFace | GPU T4 x2 |
+| `03_image_model.ipynb` | Fine-tunes `eca_nfnet_l0` with ArcFace | GPU T4 x2 |
 
 ## Evaluation
 
