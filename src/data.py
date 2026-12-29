@@ -18,8 +18,8 @@ def clean_title(title: str) -> str:
     return " ".join(ESCAPED_BYTES.sub(decode, title).split())
 
 
-def load_listings(data_dir: str | Path) -> pd.DataFrame:
-    listings = pd.read_csv(Path(data_dir) / "train.csv")
+def load_listings(data_dir: str | Path, filename: str = "train.csv") -> pd.DataFrame:
+    listings = pd.read_csv(Path(data_dir) / filename)
     listings["title"] = listings["title"].map(clean_title)
     return listings
 

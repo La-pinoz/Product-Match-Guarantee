@@ -10,8 +10,12 @@ Finds listings of the same product from their image and title, using the data fr
 | TF-IDF on titles (baseline) | 0.7836 |
 | Multilingual BERT on titles | 0.8328 |
 | `eca_nfnet_l0` on photos | 0.8436 |
+| Both models joined | 0.9059 |
+| + keep the nearest listing | 0.9136 |
+| + neighbour blending, round 1 | 0.9234 |
+| + neighbour blending, round 2 | **0.9256** |
 
-**Status:** combining both models is ready to run. The Kaggle submission comes next.
+**Status:** the final method is chosen, and the Kaggle submission is ready to run. The demo comes next.
 
 ## Run on Kaggle
 
@@ -24,6 +28,8 @@ and turn internet on, then run all cells.
 | `02_text_model.ipynb` | Fine-tunes multilingual BERT with ArcFace | GPU T4 x2 |
 | `03_image_model.ipynb` | Fine-tunes `eca_nfnet_l0` with ArcFace | GPU T4 x2 |
 | `04_combine.ipynb` | Joins both models and refines the matches | GPU T4 x2 |
+| `05_prepare_submission.ipynb` | Packs the files the submission needs offline | None |
+| `06_submission.ipynb` | Writes `submission.csv` with internet off | GPU T4 x2 |
 
 ## Evaluation
 

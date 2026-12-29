@@ -1,40 +1,16 @@
 """Join the text and image embeddings, refine the matches and measure what each step adds."""
 
 import argparse
-import math
-from functools import partial
 from pathlib import Path
 
 import numpy as np
-import timm
-import torch
-from transformers import AutoConfig, AutoModel, AutoTokenizer
 
 from src.data import load_listings, split_by_product
+from src.embedding import embed_photos, embed_titles, join
 from src.evaluate import best_threshold, mean_f1, true_matches
 from src.matching import blend_neighbours, select_matches
-from src.models import ImageModel, TextModel
 from src.search import nearest_neighbours
-from src.train import DEVICE, embed
-from src.train_image import CNN_NAME, photo_batches
-from src.train_text import BERT_NAME, title_batches
-
-
-def load_text_model(weights_path: str) -> TextModel:
-    model = TextModel(AutoModel.from_config(AutoConfig.from_pretrained(BERT_NAME)))
-    model.load_state_dict(torch.load(weights_path, map_location="cpu"))
-    return model.to(DEVICE)
-
-
-def load_image_model(weights_path: str) -> ImageModel:
-    model = ImageModel(timm.create_model(CNN_NAME, pretrained=False, num_classes=0))
-    model.load_state_dict(torch.load(weights_path, map_location="cpu"))
-    return model.to(DEVICE)
-
-
-def join(images: np.ndarray, titles: np.ndarray) -> np.ndarray:
-    """Dividing by sqrt(2) keeps length 1, so similarity is the average of image and title."""
-    return np.hstack([images, titles]) / math.sqrt(2)
+from src.train_text import BERT_NAME
 
 
 def report(
@@ -66,18 +42,12 @@ def main() -> None:
     splits = {"validation": validation, "test": test}
     actual = {split: true_matches(rows["label_group"]) for split, rows in splits.items()}
 
-    text_model = load_text_model(args.text_weights)
-    image_model = load_image_model(args.image_weights)
-    title_loader = partial(title_batches, AutoTokenizer.from_pretrained(BERT_NAME))
-    photo_loader = partial(
-        photo_batches,
-        Path(args.data_dir) / "train_images",
-        image_model.cnn.pretrained_cfg["mean"],
-        image_model.cnn.pretrained_cfg["std"],
-    )
-    titles = {split: embed(text_model, title_loader(rows, False)) for split, rows in splits.items()}
+    image_dir = Path(args.data_dir) / "train_images"
+    titles = {
+        split: embed_titles(rows, args.text_weights, BERT_NAME) for split, rows in splits.items()
+    }
     images = {
-        split: embed(image_model, photo_loader(rows, False)) for split, rows in splits.items()
+        split: embed_photos(rows, args.image_weights, image_dir) for split, rows in splits.items()
     }
     joined = {split: join(images[split], titles[split]) for split in splits}
 
