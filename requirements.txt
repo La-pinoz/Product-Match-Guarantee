@@ -1,4 +1,7 @@
+faiss-cpu
 numpy
 pandas
-scikit-learn
 pytest
+scikit-learn
+torch
+transformers

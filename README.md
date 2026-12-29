@@ -3,12 +3,23 @@
 Finds listings of the same product from their image and title, using the data from Kaggle's
 [Shopee - Price Match Guarantee](https://www.kaggle.com/competitions/shopee-product-matching).
 
-**Status:** the TF-IDF baseline is ready to run. The image and text models come next.
+## Results
+
+| Method | Test F1 |
+|---|---|
+| TF-IDF on titles (baseline) | 0.7836 |
+
+**Status:** the text model is ready to train. The image model comes next.
 
 ## Run on Kaggle
 
-The dataset and all training stay on Kaggle. Import `notebooks/01_baseline.ipynb` there, attach
-the competition data, turn internet on, set the repo URL and run all cells.
+The dataset and all training stay on Kaggle. Import a notebook there, attach the competition data
+and turn internet on, then run all cells.
+
+| Notebook | What it does | Accelerator |
+|---|---|---|
+| `01_baseline.ipynb` | TF-IDF title matching | None |
+| `02_text_model.ipynb` | Fine-tunes multilingual BERT with ArcFace | GPU T4 x2 |
 
 ## Evaluation
 
