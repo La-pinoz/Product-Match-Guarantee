@@ -5,6 +5,8 @@ Finds listings of the same product from their image and title, using the data fr
 
 ## Results
 
+Local scores, searching about 3,500 listings:
+
 | Method | Test F1 |
 |---|---|
 | TF-IDF on titles (baseline) | 0.7836 |
@@ -15,7 +17,10 @@ Finds listings of the same product from their image and title, using the data fr
 | + neighbour blending, round 1 | 0.9234 |
 | + neighbour blending, round 2 | **0.9256** |
 
-**Status:** the final method is chosen, and the Kaggle submission is ready to run. The demo comes next.
+**Kaggle score: 0.567 public, 0.569 private**, searching about 70,000 listings.
+
+**Status:** the cutoffs above were chosen on a small pool of listings. `combine.py` now searches all
+34,250 training listings to test whether that explains the gap.
 
 ## Run on Kaggle
 
@@ -35,8 +40,8 @@ and turn internet on, then run all cells.
 
 Products are split 80/10/10 into train, validation and test, and no product appears in two splits.
 Thresholds are chosen on validation and scores are reported on test, using the competition's mean F1.
-These splits are far smaller than Kaggle's hidden test set (about 70,000 listings), so matching is
-easier and local scores will be higher than leaderboard scores.
+The number of listings searched matters: a larger pool holds more lookalikes. `combine.py` therefore
+searches the validation and test listings among all 34,250. Kaggle's hidden test set has about 70,000.
 
 ## Tests
 
