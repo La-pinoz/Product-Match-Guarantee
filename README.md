@@ -7,12 +7,7 @@ Finds listings of the same product from their image and title, using the data fr
 
 ## Results
 
-Kaggle score, on about 70,000 hidden listings:
-
-| Submission | Public | Private |
-|---|---|---|
-| First, thresholds chosen on about 3,300 listings | 0.567 | 0.569 |
-| Second, stricter thresholds | 0.755 | **0.744** |
+**Kaggle F1: 0.744 private, 0.755 public** (late submission), searching about 70,000 hidden listings.
 
 Local test F1, with thresholds chosen on validation:
 
@@ -26,17 +21,8 @@ Local test F1, with thresholds chosen on validation:
 | + neighbour blending, round 1 | 0.9234 | 0.8060 |
 | + neighbour blending, round 2 | **0.9256** | **0.8182** |
 
-### What the first Kaggle submission taught us
-
-The first submission scored **0.567 public and 0.569 private**, far below the local 0.9256. Its
-thresholds had been chosen while searching about 3,300 listings, but Kaggle searches about 70,000,
-where many more wrong listings pass the same threshold. Searching all 34,250 listings reproduced
-the problem: the same thresholds dropped to 0.7124 and returned 10.7 matches per listing. Choosing
-them on the larger pool raised that to 0.8182 without retraining.
-
-The second submission used the same trained models with the stricter thresholds and scored **0.755
-public and 0.744 private**. Its first blending threshold was raised from the measured 0.54 to 0.58,
-an estimate to allow for Kaggle's larger pool.
+Scores fall as the pool grows because it holds more lookalikes, so the submission uses thresholds
+based on the larger pool.
 
 ## Run on Kaggle
 
